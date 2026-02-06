@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Team Login</title>
+
+<style>
+body {
+    background: #0b0f14;
+    color: #d0d0d0;
+    font-family: monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.login-box {
+    border: 1px solid #222;
+    padding: 30px;
+    width: 420px;
+    background: #10161d;
+}
+
+h2 {
+    margin-top: 0;
+}
+
+input {
+    width: 100%;
+    margin-top: 10px;
+    padding: 8px;
+    background: #0b0f14;
+    border: 1px solid #333;
+    color: #00ff88;
+}
+
+button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 10px;
+    background: transparent;
+    border: 1px solid #00ffff;
+    color: #00ffff;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00ffff;
+    color: #000;
+}
+
+.note {
+    margin-top: 15px;
+    font-size: 12px;
+    color: #888;
+}
+</style>
+</head>
+
+<body>
+
+<div class="login-box">
+    <h2 class="neon-cyan">DIGITAL FORENSICS ACCESS</h2>
+
+    <form method="POST">
+        <label>Team Name</label>
+        <input type="text" name="team_name" required>
+
+        <button type="submit">INITIALIZE INVESTIGATION</button>
+    </form>
+
+    <div class="note">
+        ⚠ Accessing this system initializes the investigation timer.<br>
+        All actions are logged.
+    </div>
+</div>
+
+</body>
+</html>

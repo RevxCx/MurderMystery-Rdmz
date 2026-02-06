@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Case Hub</title>
+
+<style>
+body {
+    background: #0b0f14;
+    color: #d0d0d0;
+    font-family: monospace;
+    padding: 30px;
+}
+
+.neon-cyan { color: #00ffff; }
+.neon-green { color: #00ff88; }
+.neon-orange { color: #ff9f1c; }
+
+.case-box {
+    border: 1px solid #222;
+    padding: 20px;
+    background: #10161d;
+    max-width: 900px;
+}
+
+.tasks {
+    margin-top: 25px;
+}
+
+.task-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px dashed #333;
+}
+
+.task-title {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+.status {
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+.completed {
+    color: #00ff88;
+}
+
+.active {
+    color: #00ffff;
+}
+
+.locked {
+    color: #555;
+}
+
+button {
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid #00ffff;
+    color: #00ffff;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00ffff;
+    color: #000;
+}
+
+button:disabled {
+    border-color: #333;
+    color: #555;
+    cursor: not-allowed;
+}
+</style>
+</head>
+
+<body>
+
+<h1 class="neon-cyan">CASE DASHBOARD</h1>
+
+<div class="case-box">
+    <p><strong>Case ID:</strong> #131</p>
+    <p><strong>Subject:</strong> Rishab Sen</p>
+    <p><strong>Status:</strong> <span class="neon-orange">ACTIVE INVESTIGATION</span></p>
+    <p><strong>Team:</strong> {{ team.team_name }}</p>
+
+    <div class="tasks">
+        <h3 class="neon-green">ROUND 1 — INCIDENT ANALYSIS</h3>
+
+        {% for task_id in task_order %}
+            {% if tasks[task_id].round == 1 %}
+
+                {% set is_completed = task_id in team.completed %}
+                {% set is_active = task_id == team.current_task %}
+
+                <div class="task-row">
+                    <div class="task-title
+                        {% if is_completed %}completed{% elif is_active %}active{% else %}locked{% endif %}">
+                        <span>[ {{ task_id }} ]</span>
+                        <span>{{ tasks[task_id].title }}</span>
+                    </div>
+
+                    {% if is_completed %}
+                        <span class="status completed">COMPLETED</span>
+
+                    {% elif is_active %}
+                        <button onclick="location.href='/task'">OPEN</button>
+
+                    {% else %}
+                        <span class="status locked">LOCKED</span>
+                    {% endif %}
+                </div>
+
+            {% endif %}
+        {% endfor %}
+
+        <h3 class="neon-orange" style="margin-top:30px;">ROUND 2 — SYSTEMIC FAILURE</h3>
+
+        {% set round1_done = true %}
+        {% for task_id in task_order %}
+            {% if tasks[task_id].round == 1 and task_id not in team.completed %}
+                {% set round1_done = false %}
+            {% endif %}
+        {% endfor %}
+
+        {% for task_id in task_order %}
+            {% if tasks[task_id].round == 2 %}
+
+                {% set is_completed = task_id in team.completed %}
+                {% set is_active = task_id == team.current_task and round1_done %}
+
+                <div class="task-row">
+                    <div class="task-title
+                        {% if is_completed %}completed{% elif is_active %}active{% else %}locked{% endif %}">
+                        <span>[ {{ task_id }} ]</span>
+                        <span>{{ tasks[task_id].title }}</span>
+                    </div>
+
+                    {% if not round1_done %}
+                        <span class="status locked">LOCKED</span>
+
+                    {% elif is_completed %}
+                        <span class="status completed">COMPLETED</span>
+
+                    {% elif is_active %}
+                        <button onclick="location.href='/task'">OPEN</button>
+
+                    {% else %}
+                        <span class="status locked">LOCKED</span>
+                    {% endif %}
+                </div>
+
+            {% endif %}
+        {% endfor %}
+    </div>
+</div>
+
+</body>
+</html>

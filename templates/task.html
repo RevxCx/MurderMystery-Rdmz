@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>{{ task.title }}</title>
+
+<style>
+/* ================= BASE THEME ================= */
+body {
+    margin: 0;
+    background: #0b0f14;
+    color: #d0d0d0;
+    font-family: monospace;
+}
+
+.neon-cyan { color: #00ffff; }
+.neon-green { color: #00ff88; }
+.neon-orange { color: #ff9f1c; }
+
+.container {
+    display: flex;
+}
+
+/* ================= MAIN ================= */
+.main {
+    flex: 1;
+    padding: 20px;
+}
+
+/* ================= HEADER ================= */
+.header {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid #222;
+    padding-bottom: 10px;
+}
+
+.timer { color: #ff5555; }
+
+/* ================= SECTIONS ================= */
+.section {
+    margin-top: 20px;
+    padding: 15px;
+    border: 1px solid #222;
+    background: #10161d;
+}
+
+/* ================= PRIMARY DATA ================= */
+.data-item {
+    margin-top: 10px;
+    border: 1px solid #333;
+    background: #070a0f;
+}
+
+.data-header {
+    padding: 8px;
+    cursor: pointer;
+    color: #00ff88;
+    font-weight: bold;
+}
+
+.data-body {
+    display: none;
+    padding: 10px;
+    border-top: 1px dashed #333;
+}
+
+/* ================= FORMS ================= */
+select, input {
+    width: 100%;
+    background: #0b0f14;
+    color: #00ff88;
+    border: 1px solid #333;
+    padding: 6px;
+    margin-top: 5px;
+}
+
+button {
+    margin-top: 15px;
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid #00ffff;
+    color: #00ffff;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #00ffff;
+    color: #000;
+}
+
+/* ================= EVIDENCE LOCKER ================= */
+.evidence-locker {
+    width: 280px;
+    border-left: 1px solid #222;
+    padding: 15px;
+    background: #070a0f;
+}
+
+.evidence-item {
+    margin-top: 10px;
+    padding: 6px;
+    border: 1px solid #222;
+}
+
+/* ================= MODAL ================= */
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content {
+    width: 50%;
+    padding: 20px;
+    background: #0b0f14;
+    border: 1px solid #00ff88;
+}
+
+/* ================= GHOST ================= */
+.ghost {
+    margin-top: 30px;
+    padding-top: 15px;
+    border-top: 1px dashed #333;
+}
+    /* ================= GHOST CHAT LOG ================= */
+.ghost-log {
+    margin-top: 10px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 10px;
+    background: #070a0f;
+    border: 1px solid #222;
+    font-size: 13px;
+}
+
+.ghost-msg {
+    margin-bottom: 10px;
+}
+
+.ghost-user {
+    color: #00ff88;
+}
+
+.ghost-ai {
+    color: #d0d0d0;
+    margin-left: 10px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- ================= MAIN ================= -->
+<div class="main">
+
+    <!-- HEADER -->
+    <div class="header">
+        <div>
+            TASK: <span class="neon-cyan">{{ task.title }}</span>
+        </div>
+        <div class="timer">
+            TIME LEFT: <span id="time">{{ time_left }}</span>s
+        </div>
+    </div>
+
+    <!-- TASK INFO -->
+    <div class="section">
+        <h2 class="neon-green">
+            Round {{ task.round }} · {{ task.title }}
+        </h2>
+        <p>{{ task.description }}</p>
+    </div>
+
+    <!-- PRIMARY DATA -->
+    <div class="section">
+        <h3 class="neon-orange">PRIMARY DATA</h3>
+        <p style="font-size:12px; opacity:0.8;">
+            Review the following system artifacts before answering.
+        </p>
+
+        {% for item in task.content %}
+            <div class="data-item">
+                <div class="data-header"
+                     onclick="this.nextElementSibling.style.display =
+                     this.nextElementSibling.style.display === 'none' ? 'block' : 'none';">
+                    ▶ {{ item.title }}
+                </div>
+                <div class="data-body">
+                    <pre>
+{% for line in item.body %}
+{{ line }}
+{% endfor %}
+                    </pre>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- INVESTIGATION RESPONSE -->
+    <div class="section">
+        <h3 class="neon-cyan">INVESTIGATION RESPONSE</h3>
+
+        {% for q in task.questions %}
+            <div style="margin-top:12px;">
+                <label>{{ q.text }}</label>
+
+                {% if q.type == "select" %}
+                    <select>
+                        <option>-- Select --</option>
+                        {% for opt in q.options %}
+                            <option>{{ opt }}</option>
+                        {% endfor %}
+                    </select>
+                {% else %}
+                    <input placeholder="Type answer">
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button onclick="submitTask()">Submit Findings</button>
+    </div>
+
+    <!-- ================= GHOST ================= -->
+<div class="ghost">
+    <h4 class="neon-orange">GhostID_41</h4>
+
+    <!-- Conversation Log -->
+    <div id="ghostLog" class="ghost-log">
+        <!-- messages will append here -->
+    </div>
+
+    <!-- Input -->
+    <input id="ghostInput" placeholder="Ask GhostID_41">
+    <button onclick="askGhost()">Ask</button>
+</div>
+
+
+</div>
+
+<!-- ================= EVIDENCE LOCKER ================= -->
+<div class="evidence-locker">
+    <h3 class="neon-cyan">EVIDENCE LOCKER</h3>
+    <p>Case: <span class="neon-orange">#131</span></p>
+
+    {% for ev_id, ev in evidence_registry.items() %}
+        {% set unlocked = ev_id in unlocked_evidence %}
+
+        <div
+            class="evidence-item"
+            style="
+                opacity: {{ '1' if unlocked else '0.35' }};
+                cursor: {{ 'pointer' if unlocked else 'not-allowed' }};
+            "
+            onclick="handleEvidenceClick({{ 'true' if unlocked else 'false' }}, '{{ ev.title }}', '{{ ev.description }}')"
+        >
+            {{ ev.title }}
+        </div>
+
+    {% endfor %}
+</div>
+</div>
+
+<!-- ================= EVIDENCE MODAL ================= -->
+<div class="modal" id="evidenceModal">
+    <div class="modal-content">
+        <h3 id="evidenceTitle" class="neon-cyan"></h3>
+        <p id="evidenceBody"></p>
+        <button onclick="closeEvidence()">Close</button>
+    </div>
+</div>
+
+<script>
+/* ================= TIMER ================= */
+setInterval(() => {
+    fetch("/timer")
+        .then(r => r.json())
+        .then(d => document.getElementById("time").innerText = d.time_left);
+}, 1000);
+
+/* ================= SUBMIT ================= */
+function submitTask() {
+    fetch("/submit_task", { method: "POST" })
+        .then(() => window.location.href = "/hub");
+}
+
+/* ================= GHOST ================= */
+function askGhost() {
+    const input = document.getElementById("ghostInput");
+    const log = document.getElementById("ghostLog");
+    const message = input.value.trim();
+
+    if (!message) return;
+
+    // Append user message
+    const userMsg = document.createElement("div");
+    userMsg.className = "ghost-msg ghost-user";
+    userMsg.innerText = "> " + message;
+    log.appendChild(userMsg);
+
+    // Scroll to bottom
+    log.scrollTop = log.scrollHeight;
+
+    // Send to backend
+    fetch("/ghostid", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message })
+    })
+    .then(r => r.json())
+    .then(d => {
+        const aiMsg = document.createElement("div");
+        aiMsg.className = "ghost-msg ghost-ai";
+        aiMsg.innerText = "GhostID_41: " + d.response;
+        log.appendChild(aiMsg);
+
+        log.scrollTop = log.scrollHeight;
+    });
+
+    // Clear input
+    input.value = "";
+}
+
+/* ================= EVIDENCE MODAL ================= */
+function handleEvidenceClick(unlocked, title, description) {
+    if (!unlocked) return;
+    openEvidence(title, description);
+}
+function openEvidence(title, body) {
+    document.getElementById("evidenceTitle").innerText = title;
+    document.getElementById("evidenceBody").innerText = body;
+    document.getElementById("evidenceModal").style.display = "flex";
+}
+
+function closeEvidence() {
+    document.getElementById("evidenceModal").style.display = "none";
+}
+</script>
+
+</body>
+</html>
